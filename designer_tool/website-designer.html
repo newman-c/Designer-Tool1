@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website Designer</title>
+  <style>
+    /* ============================================================
+       Basis-Reset
+    ============================================================ */
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* ============================================================
+       GESAMTE APP
+    ============================================================ */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background-color: #1e1e2e;
+      color: #cdd6f4;
+    }
+
+    /* ============================================================
+       KOPFZEILE
+    ============================================================ */
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      background-color: #181825;
+      border-bottom: 1px solid #313244;
+    }
+
+    .app-logo { font-size: 1.4rem; }
+
+    .app-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0;
+      color: #cba6f7;
+    }
+
+    /* ============================================================
+       HAUPTBEREICH (3 Spalten)
+    ============================================================ */
+    .app-body {
+      display: flex;
+      flex-direction: row;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       PANELS (Links & Rechts)
+    ============================================================ */
+    .panel {
+      width: 220px;
+      min-width: 220px;
+      background-color: #181825;
+      border-right: 1px solid #313244;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .panel-right {
+      border-right: none;
+      border-left: 1px solid #313244;
+    }
+
+    .panel-title {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6c7086;
+      margin: 0;
+      padding: 12px 14px 8px;
+      border-bottom: 1px solid #313244;
+    }
+
+    /* ============================================================
+       ELEMENT-LISTE (linke Leiste)
+    ============================================================ */
+    .element-list {
+      list-style: none;
+      margin: 0;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .element-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.825rem;
+      cursor: pointer;
+      background-color: #1e1e2e;
+      border: 1px solid #313244;
+      color: #cdd6f4;
+      transition: background-color 0.12s, color 0.12s;
+      text-align: left;
+      width: 100%;
+    }
+
+    .element-item:hover {
+      background-color: #313244;
+      color: #cba6f7;
+    }
+
+    .element-item .icon {
+      font-size: 0.9rem;
+      width: 16px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Werkzeug-Buttons: Rückgängig / Löschen brauchen Akzentfarbe */
+    .element-item.action-danger:hover {
+      background-color: rgba(243, 139, 168, 0.15);
+      color: #f38ba8;
+      border-color: rgba(243, 139, 168, 0.3);
+    }
+
+    .element-item.action-accent:hover {
+      background-color: rgba(203, 166, 247, 0.15);
+      color: #cba6f7;
+      border-color: rgba(203, 166, 247, 0.3);
+    }
+
+    .panel-divider {
+      border: none;
+      border-top: 1px solid #313244;
+      margin: 4px 0;
+    }
+
+    /* ============================================================
+       DESIGNFLÄCHE (Mitte)
+    ============================================================ */
+    .canvas-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #1e1e2e;
+      overflow: auto;
+      padding: 40px;
+    }
+
+    .canvas {
+      width: 900px;
+      min-height: 600px;
+      background-color: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 4px 32px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #a0a0b0;
+      font-size: 0.9rem;
+      user-select: none;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       DESIGN-ELEMENTE auf der Fläche
+    ============================================================ */
+    .design-element {
+      position: absolute;
+      cursor: move;
+      user-select: none;
+    }
+
+    .design-element.selected {
+      outline: 2px solid #cba6f7;
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    .design-element button { cursor: pointer; }
+    .design-element p,
+    .design-element h1,
+    .design-element h2  { margin: 0; }
+    .design-element a   { pointer-events: none; }
+
+    /* Bild-Platzhalter */
+    .img-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #f0f0f8;
+      border: 2px dashed #b0b0c8;
+      color: #8888aa;
+      font-size: 0.78rem;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ============================================================
+       EIGENSCHAFTEN-PANEL (rechte Leiste)
+    ============================================================ */
+    .no-selection {
+      font-size: 0.8rem;
+      color: #6c7086;
+      padding: 12px 16px;
+      margin: 0;
+      font-style: italic;
+    }
+
+    .prop-type-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cba6f7;
+      background: rgba(203, 166, 247, 0.1);
+      border: 1px solid rgba(203, 166, 247, 0.3);
+      border-radius: 4px;
+      padding: 2px 7px;
+      margin: 10px 12px 4px;
+    }
+
+    .property-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 12px;
+    }
+
+    .property-label {
+      font-size: 0.72rem;
+      color: #6c7086;
+      margin-top: 6px;
+    }
+
+    .property-input {
+      background-color: #1e1e2e;
+      border: 1px solid #313244;
+      border-radius: 4px;
+      color: #cdd6f4;
+      padding: 6px 8px;
+      font-size: 0.825rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .property-input:focus {
+      border-color: #cba6f7;
+    }
+
+    .property-input[type="color"] {
+      padding: 2px 4px;
+      height: 32px;
+      cursor: pointer;
+    }
+
+    .property-input option {
+      background: #1e1e2e;
+    }
+
+    /* Delete-Button im rechten Panel */
+    .btn-delete-el {
+      margin: 8px 12px 12px;
+      padding: 7px 12px;
+      background: rgba(243, 139, 168, 0.1);
+      border: 1px solid rgba(243, 139, 168, 0.3);
+      border-radius: 6px;
+      color: #f38ba8;
+      font-size: 0.8rem;
+      cursor: pointer;
+      width: calc(100% - 24px);
+      transition: background 0.15s;
+    }
+
+    .btn-delete-el:hover {
+      background: rgba(243, 139, 168, 0.25);
+    }
+
+    /* ============================================================
+       TOAST-BENACHRICHTIGUNG
+    ============================================================ */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #313244;
+      color: #a6e3a1;
+      border: 1px solid #a6e3a1;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #toast.show { opacity: 1; }
+    #toast.error { color: #f38ba8; border-color: #f38ba8; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- KOPFZEILE -->
+  <header class="app-header">
+    <span class="app-logo">🎨</span>
+    <h1 class="app-title">Website Designer</h1>
+  </header>
+
+  <!-- HAUPTBEREICH -->
+  <div class="app-body">
+
+    <!-- ═══════════════════════════════
+         LINKES PANEL
+    ═══════════════════════════════ -->
+    <aside class="panel" id="left-panel">
+
+      <!-- ── Elemente einfügen ── -->
+      <p class="panel-title">Elemente</p>
+      <ul class="element-list">
+        <li class="element-item" onclick="addElement('text')">
+          <span class="icon">¶</span> Absatz / Text
+        </li>
+        <li class="element-item" onclick="addElement('heading1')">
+          <span class="icon">H1</span> Überschrift 1
+        </li>
+        <li class="element-item" onclick="addElement('heading2')">
+          <span class="icon">H2</span> Überschrift 2
+        </li>
+        <li class="element-item" onclick="addElement('button')">
+          <span class="icon">⬜</span> Button
+        </li>
+        <li class="element-item" onclick="addElement('link')">
+          <span class="icon">🔗</span> Link
+        </li>
+        <li class="element-item" onclick="addElement('image')">
+          <span class="icon">🖼</span> Bild
+        </li>
+        <li class="element-item" onclick="addElement('container')">
+          <span class="icon">▭</span> Container / Box
+        </li>
+        <li class="element-item" onclick="addElement('divider')">
+          <span class="icon">─</span> Trennlinie
+        </li>
+      </ul>
+
+      <hr class="panel-divider" />
+
+      <!-- ── Werkzeuge ── -->
+      <p class="panel-title">Werkzeuge</p>
+      <ul class="element-list">
+        <li class="element-item action-accent" onclick="duplicateSelected()" title="Strg+D">
+          <span class="icon">⧉</span> Duplizieren
+        </li>
+        <li class="element-item action-accent" onclick="undoAction()" title="Strg+Z">
+          <span class="icon">↩</span> Rückgängig
+        </li>
+        <li class="element-item action-danger" onclick="deleteSelected()" title="Entf">
+          <span class="icon">✕</span> Element löschen
+        </li>
+        <li class="element-item action-danger" onclick="clearCanvas()">
+          <span class="icon">🧹</span> Canvas leeren
+        </li>
+      </ul>
+
+      <hr class="panel-divider" />
+
+      <!-- ── Export & Projekt ── -->
+      <p class="panel-title">Exportieren</p>
+      <ul class="element-list">
+        <li class="element-item action-accent" onclick="exportHtml()">
+          <span class="icon">⬇</span> HTML Export
+        </li>
+        <li class="element-item" onclick="saveProject()">
+          <span class="icon">💾</span> Speichern
+        </li>
+        <li class="element-item" onclick="loadProject()">
+          <span class="icon">📂</span> Laden
+        </li>
+      </ul>
+
+    </aside>
+
+    <!-- ═══════════════════════════════
+         CANVAS
+    ═══════════════════════════════ -->
+    <main class="canvas-wrapper">
+      <div class="canvas" id="canvas">
+        <span class="canvas-hint" id="canvas-hint">← Element aus der linken Leiste einfügen</span>
+      </div>
+    </main>
+
+    <!-- ═══════════════════════════════
+         RECHTES PANEL – EIGENSCHAFTEN
+    ═══════════════════════════════ -->
+    <aside class="panel panel-right" id="right-panel">
+      <p class="panel-title">Eigenschaften</p>
+      <p class="no-selection" id="no-selection-msg">Element auswählen</p>
+
+      <!-- Alles ausgeblendet bis ein Element gewählt ist -->
+      <div id="property-fields" style="display:none; flex-direction:column;">
+
+        <!-- Element-Typ-Badge -->
+        <span class="prop-type-badge" id="prop-type-label"></span>
+
+        <!-- ── TEXT / HEADING / BUTTON / LINK ── -->
+        <div id="group-text" class="property-group" style="display:none;">
+          <span class="property-label">Text</span>
+          <input class="property-input" id="prop-text" type="text"
+                 oninput="updateSelected('text', this.value)" />
+
+          <span class="property-label">Textfarbe</span>
+          <input class="property-input" id="prop-color" type="color"
+                 oninput="updateSelected('color', this.value)" />
+
+          <span class="property-label">Schriftgröße (px)</span>
+          <input class="property-input" id="prop-fontsize" type="number" min="8" max="200"
+                 oninput="updateSelected('fontSize', Number(this.value))" />
+
+          <span class="property-label">Schriftstärke</span>
+          <select class="property-input" id="prop-fontweight"
+                  onchange="updateSelected('fontWeight', this.value)">
+            <option value="normal">Normal</option>
+            <option value="bold">Fett (Bold)</option>
+            <option value="600">Semi Bold (600)</option>
+            <option value="300">Light (300)</option>
+          </select>
+        </div>
+
+        <!-- ── BUTTON SPEZIFISCH ── -->
+        <div id="group-button" class="property-group" style="display:none;">
+          <span class="property-label">Hintergrundfarbe</span>
+          <input class="property-input" id="prop-bgcolor" type="color"
+                 oninput="updateSelected('bgColor', this.value)" />
+
+          <span class="property-label">Eckenradius (px)</span>
+          <input class="property-input" id="prop-borderradius" type="number" min="0" max="60"
+                 oninput="updateSelected('borderRadius', Number(this.value))" />
+        </div>
+
+        <!-- ── LINK SPEZIFISCH ── -->
+        <div id="group-link" class="property-group" style="display:none;">
+          <span class="property-label">URL (href)</span>
+          <input class="property-input" id="prop-href" type="text" placeholder="https://..."
+                 oninput="updateSelected('href', this.value)" />
+        </div>
+
+        <!-- ── BILD ── -->
+        <div id="group-image" class="property-group" style="display:none;">
+          <span class="property-label">Bild-URL</span>
+          <input class="property-input" id="prop-src" type="text" placeholder="https://..."
+                 oninput="updateSelected('src', this.value)" />
+
+          <span class="property-label">Alt-Text</span>
+          <input class="property-input" id="prop-alt" type="text"
+                 oninput="updateSelected('alt', this.value)" />
+
+          <span class="property-label">Breite (px)</span>
+          <input class="property-input" id="prop-imgwidth" type="number" min="10"
+                 oninput="updateSelected('imgWidth', Number(this.value))" />
+
+          <span class="property-label">Höhe (px)</span>
+          <input class="property-input" id="prop-imgheight" type="number" min="10"
+                 oninput="updateSelected('imgHeight', Number(this.value))" />
+        </div>
+
+        <!-- ── CONTAINER / BOX ── -->
+        <div id="group-container" class="property-group" style="display:none;">
+          <span class="property-label">Hintergrundfarbe</span>
+          <input class="property-input" id="prop-box-bgcolor" type="color"
+                 oninput="updateSelected('bgColor', this.value)" />
+
+          <span class="property-label">Breite (px)</span>
+          <input class="property-input" id="prop-boxwidth" type="number" min="10"
+                 oninput="updateSelected('boxWidth', Number(this.value))" />
+
+          <span class="property-label">Höhe (px)</span>
+          <input class="property-input" id="prop-boxheight" type="number" min="10"
+                 oninput="updateSelected('boxHeight', Number(this.value))" />
+
+          <span class="property-label">Eckenradius (px)</span>
+          <input class="property-input" id="prop-container-radius" type="number" min="0" max="200"
+                 oninput="updateSelected('borderRadius', Number(this.value))" />
+        </div>
+
+        <!-- ── TRENNLINIE ── -->
+        <div id="group-divider" class="property-group" style="display:none;">
+          <span class="property-label">Farbe</span>
+          <input class="property-input" id="prop-divider-color" type="color"
+                 oninput="updateSelected('color', this.value)" />
+
+          <span class="property-label">Breite (px)</span>
+          <input class="property-input" id="prop-divider-width" type="number" min="10"
+                 oninput="updateSelected('dividerWidth', Number(this.value))" />
+
+          <span class="property-label">Dicke (px)</span>
+          <input class="property-input" id="prop-divider-thickness" type="number" min="1" max="20"
+                 oninput="updateSelected('dividerThickness', Number(this.value))" />
+        </div>
+
+        <!-- ── Element löschen ── -->
+        <button class="btn-delete-el" onclick="deleteSelected()">✕ Element löschen</button>
+
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- Toast-Benachrichtigung -->
+<div id="toast"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+
+  // ============================================================
+  //  STATE
+  // ============================================================
+  let elements   = [];    // Array aller Design-Elemente
+  let selectedId = null;  // ID des aktuell ausgewählten Elements
+  const undoStack = [];   // Undo-Verlauf (max. 30 Schritte)
+
+  // Standardwerte je Element-Typ
+  const ELEMENT_DEFAULTS = {
+    text:      { text: 'Neuer Text',    color: '#000000', fontSize: 16, fontWeight: 'normal' },
+    heading1:  { text: 'Überschrift 1', color: '#111111', fontSize: 38, fontWeight: 'bold'   },
+    heading2:  { text: 'Überschrift 2', color: '#222222', fontSize: 26, fontWeight: 'bold'   },
+    button:    { text: 'Button',        color: '#ffffff', fontSize: 14, fontWeight: 'normal',
+                 bgColor: '#4a90d9', borderRadius: 6 },
+    link:      { text: 'Link-Text',     color: '#0066cc', fontSize: 16, fontWeight: 'normal',
+                 href: 'https://' },
+    image:     { src: '', alt: 'Bild',  imgWidth: 200, imgHeight: 150 },
+    container: { bgColor: '#f0f0f8',    boxWidth: 200, boxHeight: 120, borderRadius: 4 },
+    divider:   { color: '#cccccc',      dividerWidth: 200, dividerThickness: 2 },
+  };
+
+  // Benutzerfreundliche Labels
+  const TYPE_LABELS = {
+    text: '¶ Absatz', heading1: 'H1 Überschrift', heading2: 'H2 Überschrift',
+    button: '⬜ Button', link: '🔗 Link', image: '🖼 Bild',
+    container: '▭ Container', divider: '─ Trennlinie',
+  };
+
+  // ============================================================
+  //  UNDO – Snapshot speichern
+  // ============================================================
+  function snapshot() {
+    undoStack.push(JSON.stringify(elements));
+    if (undoStack.length > 30) undoStack.shift();
+  }
+
+  function undoAction() {
+    if (undoStack.length === 0) {
+      showToast('Nichts zum Rückgängigmachen.', true);
+      return;
+    }
+    const state = JSON.parse(undoStack.pop());
+    document.querySelectorAll('.design-element').forEach(el => el.remove());
+    elements = state;
+    elements.forEach(el => renderElement(el));
+    deselectAll();
+    updateCanvasHint();
+    showToast('Rückgängig ✓');
+  }
+
+  // ============================================================
+  //  ELEMENT HINZUFÜGEN
+  // ============================================================
+  function addElement(type) {
+    snapshot();
+    const el = {
+      id: Date.now(),
+      type,
+      x: 60 + Math.floor(Math.random() * 220),
+      y: 60 + Math.floor(Math.random() * 180),
+      ...ELEMENT_DEFAULTS[type],
+    };
+    elements.push(el);
+    renderElement(el);
+    selectElement(el.id);
+    updateCanvasHint();
+  }
+
+  // ============================================================
+  //  ELEMENT DUPLIZIEREN
+  // ============================================================
+  function duplicateSelected() {
+    if (!selectedId) { showToast('Kein Element ausgewählt.', true); return; }
+    snapshot();
+    const src = elements.find(e => e.id === selectedId);
+    if (!src) return;
+    const copy = { ...src, id: Date.now(), x: src.x + 20, y: src.y + 20 };
+    elements.push(copy);
+    renderElement(copy);
+    selectElement(copy.id);
+    showToast('Dupliziert ✓');
+  }
+
+  // ============================================================
+  //  ELEMENT LÖSCHEN
+  // ============================================================
+  function deleteSelected() {
+    if (!selectedId) { showToast('Kein Element ausgewählt.', true); return; }
+    snapshot();
+    const wrapper = document.getElementById('el-' + selectedId);
+    if (wrapper) wrapper.remove();
+    elements = elements.filter(e => e.id !== selectedId);
+    deselectAll();
+    updateCanvasHint();
+    showToast('Element gelöscht.');
+  }
+
+  // ============================================================
+  //  CANVAS LEEREN
+  // ============================================================
+  function clearCanvas() {
+    if (elements.length === 0) { showToast('Canvas ist bereits leer.', true); return; }
+    if (!confirm('Alle Elemente wirklich löschen?')) return;
+    snapshot();
+    document.querySelectorAll('.design-element').forEach(el => el.remove());
+    elements = [];
+    deselectAll();
+    updateCanvasHint();
+    showToast('Canvas geleert.');
+  }
+
+  // ============================================================
+  //  ELEMENT RENDERN (erstellt / aktualisiert DOM)
+  // ============================================================
+  function renderElement(el) {
+    // Altes DOM-Element entfernen (bei Re-Render)
+    const existing = document.getElementById('el-' + el.id);
+    if (existing) existing.remove();
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'design-element';
+    wrapper.id = 'el-' + el.id;
+    wrapper.style.left = el.x + 'px';
+    wrapper.style.top  = el.y + 'px';
+
+    // ── Inhalt je nach Typ ────────────────────────────────────
+    if (el.type === 'text' || el.type === 'heading1' || el.type === 'heading2') {
+      const tag  = el.type === 'heading1' ? 'h1' : el.type === 'heading2' ? 'h2' : 'p';
+      const elem = document.createElement(tag);
+      elem.textContent    = el.text;
+      elem.style.margin   = '0';
+      elem.style.color    = el.color;
+      elem.style.fontSize = el.fontSize + 'px';
+      elem.style.fontWeight = el.fontWeight || 'normal';
+      wrapper.appendChild(elem);
+
+    } else if (el.type === 'button') {
+      const btn = document.createElement('button');
+      btn.textContent = el.text;
+      Object.assign(btn.style, {
+        color:        el.color,
+        fontSize:     el.fontSize + 'px',
+        fontWeight:   el.fontWeight || 'normal',
+        background:   el.bgColor || '#4a90d9',
+        border:       'none',
+        borderRadius: (el.borderRadius || 6) + 'px',
+        padding:      '8px 20px',
+        cursor:       'pointer',
+      });
+      wrapper.appendChild(btn);
+
+    } else if (el.type === 'link') {
+      const a = document.createElement('a');
+      a.textContent = el.text;
+      a.href        = el.href || '#';
+      Object.assign(a.style, {
+        color:          el.color,
+        fontSize:       el.fontSize + 'px',
+        fontWeight:     el.fontWeight || 'normal',
+        textDecoration: 'underline',
+      });
+      a.addEventListener('click', e => e.preventDefault()); // im Designer nicht navigieren
+      wrapper.appendChild(a);
+
+    } else if (el.type === 'image') {
+      if (el.src) {
+        const img    = document.createElement('img');
+        img.src      = el.src;
+        img.alt      = el.alt || '';
+        img.draggable = false;
+        Object.assign(img.style, {
+          display: 'block',
+          width:   (el.imgWidth  || 200) + 'px',
+          height:  (el.imgHeight || 150) + 'px',
+        });
+        wrapper.appendChild(img);
+      } else {
+        // Platzhalter
+        const ph = document.createElement('div');
+        ph.className = 'img-placeholder';
+        Object.assign(ph.style, {
+          width:  (el.imgWidth  || 200) + 'px',
+          height: (el.imgHeight || 150) + 'px',
+        });
+        ph.innerHTML = '<span style="font-size:2rem">🖼</span><span>Bild-URL eingeben</span>';
+        wrapper.appendChild(ph);
+      }
+
+    } else if (el.type === 'container') {
+      const div = document.createElement('div');
+      Object.assign(div.style, {
+        width:        (el.boxWidth  || 200) + 'px',
+        height:       (el.boxHeight || 120) + 'px',
+        background:   el.bgColor || '#f0f0f8',
+        borderRadius: (el.borderRadius || 0) + 'px',
+        border:       '1.5px dashed #aaaacc',
+      });
+      wrapper.appendChild(div);
+
+    } else if (el.type === 'divider') {
+      const hr = document.createElement('hr');
+      Object.assign(hr.style, {
+        width:     (el.dividerWidth     || 200) + 'px',
+        margin:    '0',
+        border:    'none',
+        borderTop: (el.dividerThickness || 2) + 'px solid ' + (el.color || '#cccccc'),
+      });
+      wrapper.appendChild(hr);
+    }
+
+    // ── Drag & Auswahl ────────────────────────────────────────
+    wrapper.addEventListener('mousedown', (e) => {
+      selectElement(el.id);
+      startDrag(e, el);
+    });
+
+    document.getElementById('canvas').appendChild(wrapper);
+  }
+
+  // ============================================================
+  //  ELEMENT AUSWÄHLEN
+  // ============================================================
+  function selectElement(id) {
+    // Altes Outline entfernen
+    if (selectedId) {
+      const old = document.getElementById('el-' + selectedId);
+      if (old) old.classList.remove('selected');
+    }
+
+    selectedId = id;
+    const el = elements.find(e => e.id === id);
+    if (!el) return;
+
+    const wrapper = document.getElementById('el-' + id);
+    if (wrapper) wrapper.classList.add('selected');
+
+    // Panel anzeigen
+    document.getElementById('no-selection-msg').style.display  = 'none';
+    document.getElementById('property-fields').style.display   = 'flex';
+    document.getElementById('prop-type-label').textContent     = TYPE_LABELS[el.type] || el.type;
+
+    // Alle Gruppen ausblenden
+    ['group-text','group-button','group-link','group-image','group-container','group-divider']
+      .forEach(gid => document.getElementById(gid).style.display = 'none');
+
+    const t = el.type;
+
+    // Text / Heading / Button / Link: gemeinsame Textfelder
+    if (['text','heading1','heading2','button','link'].includes(t)) {
+      show('group-text');
+      setVal('prop-text',       el.text);
+      setVal('prop-color',      el.color);
+      setVal('prop-fontsize',   el.fontSize);
+      setVal('prop-fontweight', el.fontWeight || 'normal');
+    }
+
+    if (t === 'button') {
+      show('group-button');
+      setVal('prop-bgcolor',      el.bgColor    || '#4a90d9');
+      setVal('prop-borderradius', el.borderRadius != null ? el.borderRadius : 6);
+    }
+
+    if (t === 'link') {
+      show('group-link');
+      setVal('prop-href', el.href || 'https://');
+    }
+
+    if (t === 'image') {
+      show('group-image');
+      setVal('prop-src',       el.src       || '');
+      setVal('prop-alt',       el.alt       || '');
+      setVal('prop-imgwidth',  el.imgWidth  || 200);
+      setVal('prop-imgheight', el.imgHeight || 150);
+    }
+
+    if (t === 'container') {
+      show('group-container');
+      setVal('prop-box-bgcolor',       el.bgColor      || '#f0f0f8');
+      setVal('prop-boxwidth',          el.boxWidth     || 200);
+      setVal('prop-boxheight',         el.boxHeight    || 120);
+      setVal('prop-container-radius',  el.borderRadius != null ? el.borderRadius : 4);
+    }
+
+    if (t === 'divider') {
+      show('group-divider');
+      setVal('prop-divider-color',     el.color             || '#cccccc');
+      setVal('prop-divider-width',     el.dividerWidth      || 200);
+      setVal('prop-divider-thickness', el.dividerThickness  || 2);
+    }
+  }
+
+  function deselectAll() {
+    if (selectedId) {
+      const old = document.getElementById('el-' + selectedId);
+      if (old) old.classList.remove('selected');
+    }
+    selectedId = null;
+    document.getElementById('no-selection-msg').style.display = '';
+    document.getElementById('property-fields').style.display  = 'none';
+  }
+
+  // Klick auf leeren Canvas → Auswahl aufheben
+  document.getElementById('canvas').addEventListener('mousedown', (e) => {
+    if (e.target === document.getElementById('canvas')) deselectAll();
+  });
+
+  // ============================================================
+  //  DRAG & DROP
+  // ============================================================
+  function startDrag(e, el) {
+    e.preventDefault();
+    const startX  = e.clientX;
+    const startY  = e.clientY;
+    const origX   = el.x;
+    const origY   = el.y;
+    const wrapper = document.getElementById('el-' + el.id);
+
+    function onMouseMove(ev) {
+      el.x = origX + ev.clientX - startX;
+      el.y = origY + ev.clientY - startY;
+      wrapper.style.left = el.x + 'px';
+      wrapper.style.top  = el.y + 'px';
+    }
+
+    function onMouseUp() {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup',   onMouseUp);
+    }
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup',   onMouseUp);
+  }
+
+  // ============================================================
+  //  EIGENSCHAFT AKTUALISIEREN
+  // ============================================================
+  function updateSelected(key, value) {
+    if (!selectedId) return;
+    const el = elements.find(e => e.id === selectedId);
+    if (!el) return;
+
+    el[key] = value;
+    const wrapper = document.getElementById('el-' + el.id);
+    if (!wrapper) return;
+
+    const t = el.type;
+
+    if (t === 'text' || t === 'heading1' || t === 'heading2') {
+      const inner = wrapper.querySelector('p, h1, h2');
+      if (!inner) return;
+      if (key === 'text')       inner.textContent   = value;
+      if (key === 'color')      inner.style.color   = value;
+      if (key === 'fontSize')   inner.style.fontSize = value + 'px';
+      if (key === 'fontWeight') inner.style.fontWeight = value;
+
+    } else if (t === 'button') {
+      const btn = wrapper.querySelector('button');
+      if (!btn) return;
+      if (key === 'text')         btn.textContent        = value;
+      if (key === 'color')        btn.style.color        = value;
+      if (key === 'fontSize')     btn.style.fontSize     = value + 'px';
+      if (key === 'fontWeight')   btn.style.fontWeight   = value;
+      if (key === 'bgColor')      btn.style.background   = value;
+      if (key === 'borderRadius') btn.style.borderRadius = value + 'px';
+
+    } else if (t === 'link') {
+      const a = wrapper.querySelector('a');
+      if (!a) return;
+      if (key === 'text')       a.textContent   = value;
+      if (key === 'color')      a.style.color   = value;
+      if (key === 'fontSize')   a.style.fontSize = value + 'px';
+      if (key === 'fontWeight') a.style.fontWeight = value;
+      if (key === 'href')       a.href           = value;
+
+    } else if (t === 'image') {
+      // Bei Bild immer neu rendern (Größe/URL/Placeholder)
+      renderElement(el);
+      const newWrapper = document.getElementById('el-' + el.id);
+      if (newWrapper && selectedId === el.id) newWrapper.classList.add('selected');
+
+    } else if (t === 'container') {
+      const div = wrapper.querySelector('div');
+      if (!div) return;
+      if (key === 'bgColor')      div.style.background   = value;
+      if (key === 'boxWidth')     div.style.width        = value + 'px';
+      if (key === 'boxHeight')    div.style.height       = value + 'px';
+      if (key === 'borderRadius') div.style.borderRadius = value + 'px';
+
+    } else if (t === 'divider') {
+      const hr = wrapper.querySelector('hr');
+      if (!hr) return;
+      if (key === 'color')            hr.style.borderTopColor = value;
+      if (key === 'dividerWidth')     hr.style.width          = value + 'px';
+      if (key === 'dividerThickness') {
+        hr.style.borderTop = value + 'px solid ' + (el.color || '#cccccc');
+      }
+    }
+  }
+
+  // ============================================================
+  //  CANVAS-HINT anzeigen / ausblenden
+  // ============================================================
+  function updateCanvasHint() {
+    document.getElementById('canvas-hint').style.display =
+      elements.length === 0 ? '' : 'none';
+  }
+
+  // ============================================================
+  //  SPEICHERN / LADEN
+  // ============================================================
+  function saveProject() {
+    localStorage.setItem('website-designer-project', JSON.stringify(elements));
+    showToast('Projekt gespeichert ✓');
+  }
+
+  function loadProject() {
+    const data = localStorage.getItem('website-designer-project');
+    if (!data) { showToast('Kein gespeichertes Projekt gefunden.', true); return; }
+
+    snapshot();
+    document.querySelectorAll('.design-element').forEach(el => el.remove());
+    elements = JSON.parse(data);
+    elements.forEach(el => renderElement(el));
+    deselectAll();
+    updateCanvasHint();
+    showToast('Projekt geladen ✓');
+  }
+
+  // ============================================================
+  //  HTML EXPORT
+  // ============================================================
+  function exportHtml() {
+    if (elements.length === 0) {
+      showToast('Keine Elemente vorhanden – zuerst einfügen.', true);
+      return;
+    }
+
+    const body = elements.map(el => {
+      const base = `position:absolute;left:${el.x}px;top:${el.y}px;`;
+
+      if (el.type === 'text') {
+        return `  <p style="${base}color:${el.color};font-size:${el.fontSize}px;font-weight:${el.fontWeight||'normal'};margin:0">${esc(el.text)}</p>`;
+      }
+      if (el.type === 'heading1') {
+        return `  <h1 style="${base}color:${el.color};font-size:${el.fontSize}px;font-weight:${el.fontWeight||'bold'};margin:0">${esc(el.text)}</h1>`;
+      }
+      if (el.type === 'heading2') {
+        return `  <h2 style="${base}color:${el.color};font-size:${el.fontSize}px;font-weight:${el.fontWeight||'bold'};margin:0">${esc(el.text)}</h2>`;
+      }
+      if (el.type === 'button') {
+        return `  <button style="${base}color:${el.color};font-size:${el.fontSize}px;background:${el.bgColor||'#4a90d9'};border:none;border-radius:${el.borderRadius||6}px;padding:8px 20px;cursor:pointer">${esc(el.text)}</button>`;
+      }
+      if (el.type === 'link') {
+        return `  <a href="${esc(el.href||'#')}" style="${base}color:${el.color};font-size:${el.fontSize}px;text-decoration:underline">${esc(el.text)}</a>`;
+      }
+      if (el.type === 'image') {
+        if (!el.src) return `  <!-- Bild ohne URL wurde ausgelassen -->`;
+        return `  <img src="${esc(el.src)}" alt="${esc(el.alt||'')}" style="${base}width:${el.imgWidth||200}px;height:${el.imgHeight||150}px;display:block" />`;
+      }
+      if (el.type === 'container') {
+        return `  <div style="${base}width:${el.boxWidth||200}px;height:${el.boxHeight||120}px;background:${el.bgColor||'#f0f0f8'};border-radius:${el.borderRadius||0}px"></div>`;
+      }
+      if (el.type === 'divider') {
+        return `  <hr style="${base}width:${el.dividerWidth||200}px;border:none;border-top:${el.dividerThickness||2}px solid ${el.color||'#cccccc'}" />`;
+      }
+      return '';
+    }).join('\n');
+
+    const html = `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meine Website</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; }
+    .page { position: relative; width: 900px; min-height: 600px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="page">
+${body}
+  </div>
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'text/html' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'meine-website.html';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('HTML-Datei wird heruntergeladen ✓');
+  }
+
+  // ============================================================
+  //  TASTATURKÜRZEL
+  // ============================================================
+  document.addEventListener('keydown', (e) => {
+    // Nicht auslösen wenn der Nutzer in einem Input/Select tippt
+    if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+
+    if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undoAction(); }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'd') { e.preventDefault(); duplicateSelected(); }
+  });
+
+  // ============================================================
+  //  HILFSFUNKTIONEN
+  // ============================================================
+  function show(id) {
+    document.getElementById(id).style.display = '';
+  }
+
+  function setVal(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = isError ? 'show error' : 'show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = ''; }, 2600);
+  }
+
+</script>
+</body>
+</html>

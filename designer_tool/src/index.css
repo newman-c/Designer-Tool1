@@ -1,0 +1,7 @@
+/* Basis-Reset – identisch zur website-designer.html */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
